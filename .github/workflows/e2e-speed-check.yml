@@ -1,0 +1,43 @@
+name: E2E speed check
+
+on:
+  push:
+    branches:
+      - e2e-speed-check
+
+jobs:
+  e2e-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cypress run on the built app
+        uses: cypress-io/github-action@v7
+        with:
+          record: false
+          build: npx vite build --mode test
+          start: npx vite preview --mode test --port 5173 --strictPort
+          wait-on: "http://localhost:5173"
+
+  e2e-split:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: 0
+            spec: "cypress/integrations/admin_activities/diseases_activities/add_disease_activity.cy.ts,cypress/integrations/admin_activities/diseases_activities/edit_disease_activity.cy.ts,cypress/integrations/admin_activities/diseases_activities/manage_diseases_activity.cy.ts,cypress/integrations/admin_activities/exams_activities/add_exam_activity.cy.ts,cypress/integrations/admin_activities/exams_activities/edit_exam_activity.cy.ts,cypress/integrations/admin_activities/exams_activities/manage_exams_activity.cy.ts,cypress/integrations/admin_activities/hospital/edit_hospital.cy.ts,cypress/integrations/admin_activities/operations_activities/add_operation_activity.cy.ts,cypress/integrations/admin_activities/operations_activities/edit_operation_activity.cy.ts,cypress/integrations/admin_activities/operations_activities/manage_operations_activity.cy.ts,cypress/integrations/admin_activities/types_activities/admissions_activities/add_admission_activity.cy.ts,cypress/integrations/admin_activities/types_activities/admissions_activities/edit_admission_activity.cy.ts,cypress/integrations/admin_activities/types_activities/admissions_activities/manage_admissions_activity.cy.ts,cypress/integrations/admin_activities/types_activities/ages_activities/edit_ages_activity.cy.ts,cypress/integrations/admin_activities/types_activities/ages_activities/manage_ages_activity.cy.ts,cypress/integrations/admin_activities/types_activities/deliveries_activities/add_delivery_activity.cy.ts"
+          - shard: 1
+            spec: "cypress/integrations/admin_activities/types_activities/deliveries_activities/delete_delivery_activities.cy.ts,cypress/integrations/admin_activities/types_activities/deliveries_activities/edit_delivery_activity.cy.ts,cypress/integrations/admin_activities/types_activities/deliveries_activities/manage_deliveries_activity.cy.ts,cypress/integrations/admin_activities/types_activities/deliveryresulttypes_activities/add_deliveryresulttype_activity.cy.ts,cypress/integrations/admin_activities/types_activities/deliveryresulttypes_activities/edit_deliveryresulttype_activity.cy.ts,cypress/integrations/admin_activities/types_activities/deliveryresulttypes_activities/manage_deliveryresulttypes_activity.cy.ts,cypress/integrations/admin_activities/types_activities/dischages_activities/add_dischage_activity.cy.ts,cypress/integrations/admin_activities/types_activities/dischages_activities/delete_dischage_activity.cy.ts,cypress/integrations/admin_activities/types_activities/dischages_activities/edit_dischages_activity.cy.ts,cypress/integrations/admin_activities/types_activities/dischages_activities/manage_dischages_activity.cy.ts,cypress/integrations/admin_activities/types_activities/diseases_activities/add_disease_activity.cy.ts,cypress/integrations/admin_activities/types_activities/diseases_activities/edit_disease_activity.cy.ts,cypress/integrations/admin_activities/types_activities/diseases_activities/manage_diseases_activity.cy.ts,cypress/integrations/admin_activities/types_activities/exams_activities/add_exam_activity.cy.ts,cypress/integrations/admin_activities/types_activities/exams_activities/edit_exam_activity.cy.ts,cypress/integrations/admin_activities/types_activities/exams_activities/manage_exams_activity.cy.ts"
+          - shard: 2
+            spec: "cypress/integrations/admin_activities/types_activities/medicals_activities/add_medical_activity.cy.ts,cypress/integrations/admin_activities/types_activities/medicals_activities/delete_medical_activity.cy.ts,cypress/integrations/admin_activities/types_activities/medicals_activities/edit_medical_activity.cy.ts,cypress/integrations/admin_activities/types_activities/medicals_activities/manage_medicals_-activity.cy.ts,cypress/integrations/admin_activities/types_activities/operations_activities/add_operation_activity.cy.ts,cypress/integrations/admin_activities/types_activities/operations_activities/delete_operation_activity.cy.ts,cypress/integrations/admin_activities/types_activities/operations_activities/edit_operation_activity.cy.ts,cypress/integrations/admin_activities/types_activities/operations_activities/manage_operations_activity.cy.ts,cypress/integrations/admin_activities/types_activities/pregnanttreatments_activities/add_pregnanttreatment_activity.cy.ts,cypress/integrations/admin_activities/types_activities/pregnanttreatments_activities/edit_pregnanttreatment_activity.cy.ts,cypress/integrations/admin_activities/types_activities/pregnanttreatments_activities/manage_pregnanttreatments_activity.cy.ts,cypress/integrations/admin_activities/types_activities/vaccines_activities/add_vaccine_activity.cy.ts,cypress/integrations/admin_activities/types_activities/vaccines_activities/edit_vaccine_activity.cy.ts,cypress/integrations/admin_activities/types_activities/vaccines_activities/manage_vaccines_activity.cy.ts,cypress/integrations/admin_activities/vaccines_activities/add_vaccine_activity.cy.ts,cypress/integrations/admin_activities/vaccines_activities/edit_vaccine_activity.cy.ts"
+          - shard: 3
+            spec: "cypress/integrations/admin_activities/vaccines_activities/manage_vaccines_activity.cy.ts,cypress/integrations/admin_activities/wards_activities/add_ward_activity.cy.ts,cypress/integrations/admin_activities/wards_activities/edit_ward_activity.cy.ts,cypress/integrations/admin_activities/wards_activities/manage_wards_activity.cy.ts,cypress/integrations/change_password_activity.cy.ts,cypress/integrations/dashboard_activity.cy.ts,cypress/integrations/edit_patient_activity.cy.ts,cypress/integrations/login_activity.cy.ts,cypress/integrations/mobile_usability.cy.ts,cypress/integrations/new_patient_activity.cy.ts,cypress/integrations/patient_details_activity/administrative_issues.cy.ts,cypress/integrations/patient_details_activity/discharge.cy.ts,cypress/integrations/patient_details_activity/exams.cy.ts,cypress/integrations/patient_details_activity/visits.cy.ts,cypress/integrations/search_patient_activity.cy.ts"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cypress run, shard ${{ matrix.shard }}
+        uses: cypress-io/github-action@v7
+        with:
+          record: false
+          start: npm run start:ci
+          wait-on: "http://localhost:5173"
+          spec: ${{ matrix.spec }}
